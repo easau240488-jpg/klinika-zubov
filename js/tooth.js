@@ -188,7 +188,7 @@ export class ToothScene{
   this.m.canal=add(E0,mat({side:THREE.BackSide,roughness:.7},{disc:'if(P.z>clipZ||(cut<.5&&cax<.5)||sB<.5)discard;',col:'diffuseColor.rgb=mix(vec3(.90,.70,.60),vec3(.84,.55,.48),fb(P*1.6));'},'canal'));
   this.xray();this.tools();this.particles();}
  // ───────── загрузка выбранного зуба
- async load(key,get){if(this.key_===key)return;const c=this.cache[key]??=await get(key);const d=c.d,v=d.vol;if(!c.g){c.g={};for(const k of['tooth','dentin','pulp','gum','bone'])c.g[k]=unpack(d[k]);c.a=tex3(c.A,v.n,v.cols);c.b=tex3(c.B,v.n,v.cols);for(const k of['tooth','dentin','pulp','gum','bone'])delete d[k]}
+ async load(key,get){this.wantKey=key;if(this.key_===key)return;const c=this.cache[key]??=await get(key);if(this.wantKey!==key)return;const d=c.d,v=d.vol;if(!c.g){c.g={};for(const k of['tooth','dentin','pulp','gum','bone'])c.g[k]=unpack(d[k]);c.a=tex3(c.A,v.n,v.cols);c.b=tex3(c.B,v.n,v.cols);for(const k of['tooth','dentin','pulp','gum','bone'])delete d[k]}
   this.key_=key;this.d=d;U.vol.value=c.a;U.volB.value=c.b;this.D=c.a.D;this.DB=c.b.D;this.dn=v.n;this.dv=v;U.vLo.value.set(...v.lo);U.vSz.value.set(...v.n.map(x=>x*v.h));
   for(const k of['tooth','dentin','gum','bone'])this.m[k].geometry=c.g[k];this.m.cavity.geometry=this.m.pulp.geometry=c.g.pulp;
   const V3=THREE.Vector3,n=new V3(...d.pit.n),mol=key==='mol';U.PIT.value.set(...d.pit.p);const Q=this.pq=new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),n);U.PR.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(Q.clone().invert()));U.CS.value=d.pit.s;U.LW.value={mol:1,pre:1.42,can:1.05,inc:1.05}[key];U.topY.value=d.top;

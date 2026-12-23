@@ -21,7 +21,7 @@ views.lab=()=>{const r=$('#v-lab .room');requestAnimationFrame(()=>r.scrollLeft=
 // ── показать что угодно в 3D-окне (для уроков)
 const LOOK={mol:[[9,4,74],[0,-6.5,0]],pre:[[9,4,80],[0,-7,0]],can:[[9,5,98],[0,-6,0]],inc:[[9,5,98],[0,-6.6,0]]};
 export const OUT={mol:[[-20,26,40],[0,1,0]],pre:[[-22,18,40],[0,1.5,0]],can:[[-24,12,42],[0,1,0]],inc:[[-24,11,40],[0,1.5,0]]};
-export function jawView(w,o){A3.up.visible=w!=='lo';A3.lo.visible=w!=='up';A3.look_=w;const c=q=>{const v=new THREE.Vector3;let n=0;for(const i in A3.teeth)if((+i<30)===q){v.add(A3.world(+i));n++}return v.divideScalar(n)},v=w==='both'?null:c(w==='up'),z=w==='up'?[10,-126,86]:[0,132,88];go3(A3,...(v?[[v.x+z[0],v.y+z[1],v.z+z[2]],[v.x,v.y,v.z]]:[[34,14,190],[0,-1,-14]]),{min:26,max:280,...o})}
+export function jawView(w,o){A3.up.visible=w!=='lo';A3.lo.visible=w!=='up';A3.look_=w;const c=q=>{const v=new THREE.Vector3;let n=0;for(const i in A3.teeth)if((+i<30)===q){v.add(A3.world(+i));n++}return v.divideScalar(n)},v=w==='up'&&c(true);go3(A3,...(v?[[v.x+10,v.y-126,v.z+86],[v.x,v.y,v.z]]:w==='lo'?[[0,132,87],[0,-18,-14]]:[[34,14,190],[0,-1,-14]]),{min:26,max:280,...o})}
 export function jawLight(ex){const A=A3;A.key.intensity=ex?.95:1.6;A.scene.environmentIntensity=ex?.42:.62;A.lamp.intensity=ex?1.7:0;A.tongue.visible=true}
 export function toTooth(id,far=1,sh=1){const w=A3.world(id);w.x*=sh;w.z=(w.z+14)*sh-14;const up=id<30;A3.look_=up?'up':'lo';go3(A3,[w.x*.75,w.y+(up?-48:50)*far,w.z+27*far],[w.x,w.y,w.z],{min:20,max:260})}
 async function display(cmd){const[k,a,b,c]=cmd.split(':');L.onTick=L.tap=null;labels([]);flat(null);

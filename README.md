@@ -7,4 +7,5 @@
 ## Источники
 - Форма зубов, дёсен и челюстей: BodyParts3D, © The Database Center for Life Science, [CC BY-SA 2.1 JP](https://creativecommons.org/licenses/by-sa/2.1/jp/). Модели изменены: сглажены, упрощены, добавлены внутренние слои и болезни. Файлы `arch.json` и `teeth/` распространяются на тех же условиях.
 - 3D-движок: [three.js](https://threejs.org), лицензия MIT (`lib/THREE-LICENSE.txt`).
+- Голос помощника создан нейросетью Supertonic 3 (Supertone Inc., веса под лицензией OpenRAIL-M); это не запись живого человека. Ударения расставлены с помощью silero-stress (MIT).
 - Шрифты: Golos Text и Unbounded, SIL Open Font License (`fonts/`).

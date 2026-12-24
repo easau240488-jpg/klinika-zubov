@@ -1,7 +1,7 @@
 // Общие части: сохранение, помощница Капа, 3D-окно, рентген-плёнки, переходы между комнатами
 import * as THREE from 'three';import {OrbitControls} from '../lib/OrbitControls.js';
 import {ToothScene,studio,tex3,NOI} from './tooth.js';import {ArchScene,MicroScene} from './worlds.js';
-import {TIPS,NAME,LES,TEETH} from './content.js';import {play,hush} from './snd.js';
+import {TIPS,NAME,LES,TEETH} from './content.js';import {play,hush} from './snd.js';import {speak,quiet,warm as vwarm} from './voice.js';
 export {THREE};
 export const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const rnd=n=>Math.random()*n|0,pick1=a=>a[rnd(a.length)],mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -27,10 +27,11 @@ let pz='';export function pose(m){const i=$('#moi');if(!m||m==='hello')m=DEF[cur
 const CP={wave:[607,.517,.108,.225,0,.55,.14,.163,.54,.385],book:[587,.505,.125,.212,0,.556,.17,.19,0,0],happy:[684,.513,.115,.205,0,.516,.138,.175,.505,.385],micro:[764,.46,.15,.258,-9,0,0,0,0,0],point:[654,.549,.115,.197,0,.564,.142,.162,.56,.385],sit:[665,.507,.125,.22,0,.533,.165,.188,.5,.415],think:[561,.477,.115,.203,-8,.547,.135,.145,.49,.39],treat:[605,.503,.115,.203,0,.52,.138,.162,0,0],xray:[545,.505,.13,.217,0,.55,.18,.167,0,0]};
 export function CAPA(m){const p=CP[m],w=S.wear||{},o=[];if(!p)return o;const k=1100/p[0],r=p[4];if(w.neck==='scarf'&&p[8])o.push(['scarf',{x:p[8],y:p[9]-.045,w:.40*k,ax:.5,ay:.2,r:0}]);if(w.eyes==='glasses'&&p[7])o.push(['glasses',{x:p[5],y:p[6],w:p[7]*1.72*k,ax:.5,ay:.5,r}]);const c=p[3]*k;if(w.hat==='santa')o.push(['santa',{x:p[1],y:p[2]-.008,w:c*1.62,ax:.425,ay:.86,r}]);if(w.hat==='crown')o.push(['crown',{x:p[1],y:p[2]-.055,w:c*.98,ax:.5,ay:.86,r}]);if(w.hat==='wreath')o.push(['wreath',{x:p[1],y:p[2]-.012,w:c*1.2,ax:.5,ay:.62,r}]);if(w.hat==='bow')o.push(['bow',{x:p[1]+c*.36,y:p[2]-.075,w:c*.72,ax:.5,ay:.4,r:r+18}]);return o}
 export function dress(m=pz||'wave'){const w=$('#cap');if(!w)return;$('#mo').classList.toggle('hat',!!S.wear?.hat);w.querySelectorAll('.ac').forEach(e=>e.remove());for(const[k,L]of CAPA(m)){const i=new Image;i.className='ac';i.alt='';i.src=`img/ac/${k}.webp`;i.style.cssText=`left:${L.x*100}%;top:${L.y*100}%;width:${L.w*100}%;transform:translate(${-L.ax*100}%,${-L.ay*100}%) rotate(${L.r}deg);transform-origin:${L.ax*100}% ${L.ay*100}%`;w.append(i)}}
-export function say(t,m){last=t;clearTimeout(sh8);sh8=setTimeout(()=>$('#say').hidden=true,(innerWidth<600?2600:work0()?5000:3500)+t.length*(innerWidth<600?50:65));$('#sayt').textContent=t;$('#say').hidden=false;pose(m);try{speechSynthesis.cancel()}catch{}}
+let talk=false,talkN=0;const hushUp=()=>{talkN++;talk=false;quiet();const b=$('#voice');if(b)b.textContent='Озвучить'};
+export function say(t,m,v){last=v||t;hushUp();clearTimeout(sh8);sh8=setTimeout(()=>$('#say').hidden=true,(innerWidth<600?2600:work0()?5000:3500)+t.length*(innerWidth<600?50:65));$('#sayt').textContent=t;$('#say').hidden=false;pose(m)}
 const tip=()=>say(pick1(TIPS),pick1(['book','sit','think']));let hint=tip;export const setHint=f=>hint=f||tip;
-export function bindCapa(){$('#sayt').onclick=()=>$('#say').hidden=true;$('#hide').onclick=()=>$('#say').hidden=true;$('#moi').onclick=()=>(play('capa'),$('#say')).hidden?$('#say').hidden=false:hint();
- $('#voice').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(last);u.lang='ru-RU';u.rate=.98;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ru'));if(v)u.voice=v;speechSynthesis.speak(u)}catch{toast('Голос здесь недоступен')}}}
+export function bindCapa(){$('#sayt').onclick=$('#hide').onclick=()=>{hushUp();$('#say').hidden=true};document.addEventListener('visibilitychange',()=>{if(document.hidden&&talk)hushUp()});setTimeout(vwarm,4000);$('#moi').onclick=()=>(play('capa'),$('#say')).hidden?$('#say').hidden=false:hint();
+ $('#voice').onclick=()=>{if(talk){hushUp();return}const me=++talkN;talk=true;clearTimeout(sh8);$('#voice').textContent='Стоп';const end=()=>{if(me!==talkN)return;hushUp();sh8=setTimeout(()=>$('#say').hidden=true,2600)};speak(last,end).catch(()=>{hushUp();toast('Голос здесь недоступен')})}}
 export function modal(html,f){const m=$('#modal');m.innerHTML=`<div>${html}<button class="btn" id="mx">Закрыть</button></div>`;m.hidden=false;const x=()=>{m.hidden=true;m.innerHTML=''};$('#mx').onclick=x;m.onclick=e=>{if(e.target===m)x()};f?.(m.firstChild)}
 // ── 3D
 export let R,ctl,T3,A3,M3,act=null;let env,dpr=window.__dpr||Math.min(devicePixelRatio||1,1.8);export const cv=$('#gl');export const L={onTick:null,tap:null,move:null};

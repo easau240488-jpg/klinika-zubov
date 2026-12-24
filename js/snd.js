@@ -1,0 +1,30 @@
+// Звуки: всё создаётся прямо в браузере, без звуковых файлов
+let C=null,G=null,NB=null,on=true,cur={};try{on=localStorage.getItem('dentist-snd')!=='0'}catch{}
+const init=()=>{if(C)return;try{C=new(window.AudioContext||window.webkitAudioContext)}catch{return}G=C.createGain();G.gain.value=on?1.35:0;const k=C.createDynamicsCompressor();G.connect(k);k.connect(C.destination);NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1};
+const wake=()=>{init();if(C&&C.state!=='running')C.resume?.().catch(()=>{})};for(const e of['pointerdown','pointerup','keydown'])addEventListener(e,wake,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!C)return;if(document.hidden){hush();C.suspend?.()}else C.resume?.().catch(()=>{})});
+export const isOn=()=>on;export function mute(v){on=!v;try{localStorage.setItem('dentist-snd',on?'1':'0')}catch{}if(G)G.gain.setTargetAtTime(on?1.35:0,C.currentTime,.03)}
+const env=(v,t,a,d)=>{const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(G);return g};
+function tone(f,t,d,v=.15,type='sine',f2,a=.008){const o=C.createOscillator(),g=env(v,t,a,d);o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);o.connect(g);o.start(t);o.stop(t+a+d+.05)}
+function noise(t,d,v,f,q=1,f2,type='bandpass',a=.01){const s=C.createBufferSource(),b=C.createBiquadFilter(),g=env(v,t,a,d);s.buffer=NB;s.loop=true;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+a+d);s.connect(b);b.connect(g);s.start(t,Math.random());s.stop(t+a+d+.05)}
+const bell=(f,t,v=.12,d=1.1)=>{tone(f,t,d,v);tone(f*2.76,t,d*.45,v*.35);tone(f*5.4,t,d*.2,v*.15)};
+const P={tap:t=>{tone(620,t,.05,.11,'sine',420,.003)},ok:t=>{bell(784,t,.1,.5);bell(1175,t+.09,.1,.7)},no:t=>{tone(240,t,.16,.09,'triangle',190);tone(200,t+.13,.2,.08,'triangle',160)},
+ coin:t=>{bell(1319,t,.06,.35);bell(1976,t+.07,.06,.5)},award:t=>[523,659,784,1047].forEach((f,i)=>bell(f,t+i*.1,.1,.9)),
+ fan:t=>{[[392,0],[523,.13],[659,.26],[784,.39],[1047,.56]].forEach(([f,d],i)=>{const L=i===4?.9:.22;tone(f,t+d,L,.07,'sawtooth',0,.02);tone(f*1.005,t+d,L,.06,'triangle',0,.02);tone(f/2,t+d,L,.05,'triangle',0,.02)});for(let i=0;i<9;i++)bell(1400+Math.random()*1600,t+.6+i*.07,.025,.4)},
+ door:t=>{bell(1046,t,.12,1.2);bell(831,t+.28,.12,1.5)},whoosh:t=>{noise(t,.55,.16,300,.8,2200,'bandpass',.2)},out:t=>{noise(t,.5,.13,2000,.8,320,'bandpass',.12)},
+ ice:t=>{for(let i=0;i<12;i++)bell(1900+Math.random()*2600,t+i*.05+Math.random()*.04,.03,.4);noise(t,.7,.03,6500,1.5)},shot:t=>{tone(1480,t,.12,.07,'square');tone(1480,t+.2,.12,.07,'square');noise(t+.42,.05,.2,2600,1.2)},
+ stick:t=>{noise(t,.06,.6,900,2);tone(150,t,.08,.12,'triangle',90)},open:t=>{noise(t,.35,.12,700,1,1800);for(let i=0;i<16;i++)bell(520*Math.pow(1.095,i),t+.12+i*.055,.05,.7)},
+ capa:t=>{tone(360,t,.1,.07,'triangle',560,.02);tone(520,t+.14,.13,.06,'triangle',430,.02)},brush:t=>{noise(t,.10,.34,3400,.9,2500,'bandpass',.02)},spark:t=>{bell(2093,t,.05,.5);bell(2637,t+.06,.05,.6)},page:t=>{noise(t,.2,.2,1800,.7,3600,'bandpass',.04)},pop:t=>{tone(300,t,.09,.24,'sine',760,.004)}};
+export function play(n){if(!on||!C||!P[n])return;try{P[n](C.currentTime+.005)}catch{}}
+// ── долгие звуки: работают, пока ребёнок держит кнопку
+const src=(o,...f)=>{let x=o;for(const n of f){x.connect(n);x=n}return x},fil=(type,f,q=1)=>{const b=C.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b},gn=v=>{const g=C.createGain();g.gain.value=v;return g},osc=(type,f)=>{const o=C.createOscillator();o.type=type;o.frequency.value=f;o.start();return o},nz=()=>{const s=C.createBufferSource();s.buffer=NB;s.loop=true;s.start(0,Math.random());return s};
+const LP={drill(o){const t=C.currentTime,N=[];for(const[f,v,ty]of[[780,.035,'sawtooth'],[1565,.03,'square'],[3120,.012,'sine']]){const a=osc(ty,f*.35);a.frequency.exponentialRampToValueAtTime(f,t+.35);const w=osc('sine',7+Math.random()*3),wg=gn(f*.012);w.connect(wg);wg.connect(a.frequency);src(a,fil('bandpass',2100,.6),gn(v),o);N.push(a,w)}const n=nz();src(n,fil('highpass',4200),gn(.05),o);N.push(n);return N},
+ water(o){const a=nz(),b=nz();src(a,fil('bandpass',2600,.5),gn(.10),o);src(b,fil('highpass',6000),gn(.05),o);const l=osc('sine',5),g=gn(.02);l.connect(g);return[a,b,l]},
+ scaler(o){const a=osc('square',2850),m=osc('sawtooth',48),mg=gn(.5),vg=gn(.5);m.connect(mg);mg.connect(vg.gain);src(a,fil('bandpass',3000,1.5),vg,gn(.035),o);const n=nz();src(n,fil('highpass',5000),gn(.045),o);return[a,m,n]},
+ lamp(o){const a=osc('sine',196),b=osc('triangle',392);src(a,gn(.05),o);src(b,gn(.012),o);const iv=setInterval(()=>on&&tone(1320,C.currentTime,.07,.05),900);return[a,b,{stop:()=>clearInterval(iv)}]},
+ polish(o){const a=osc('sawtooth',210),w=osc('sine',9),wg=gn(14);w.connect(wg);wg.connect(a.frequency);src(a,fil('lowpass',900),gn(.07),o);const n=nz();src(n,fil('bandpass',2400,.7),gn(.03),o);return[a,w,n]},
+ file(o){const iv=setInterval(()=>on&&noise(C.currentTime,.13,.24,3000+Math.random()*900,1.4,2300,'bandpass',.04),230);return[{stop:()=>clearInterval(iv)}]},
+ squish(o){const n=nz(),w=osc('sine',2.6),g=gn(1),wg=gn(.8);w.connect(wg);wg.connect(g.gain);src(n,fil('bandpass',520,1.2),g,gn(.2),o);return[n,w]}};
+export function loop(n,go){if(!C||!LP[n])return;const c=cur[n];if(go&&on){if(c)return;const g=gn(0);g.connect(G);g.gain.setTargetAtTime(1,C.currentTime,.05);cur[n]={g,N:LP[n](g)}}else if(c){delete cur[n];const t=C.currentTime;c.g.gain.setTargetAtTime(0,t,.07);setTimeout(()=>{for(const x of c.N)try{x.stop()}catch{}c.g.disconnect()},420)}}
+export function hush(){for(const k in cur)loop(k,false)}
+export const LOOPS={syringe:'squish',dam:'squish',drill:'drill',open:'drill',file:'file',rinse:'water',spray:'water',dry:'water',gel:'squish',bond:'squish',comp:'squish',medic:'squish',gutta:'squish',varnish:'squish',lamp:'lamp',polish:'polish',polishB:'polish',scaler:'scaler'};
